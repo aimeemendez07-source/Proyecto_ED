@@ -8,7 +8,7 @@ std::string fechaActual(){
     time_t now = time(0);
     tm* ltm = localtime(&now);
     
-    return std::to_string(ltm->tm_mday) + "/" + std::to_string(1 + ltm->tm_mon) + "/" + std::to_string(1900 + ltm->tm_year);
+     return std::to_string(ltm->tm_mday) + "/" + std::to_string(1 + ltm->tm_mon) + "/" + std::to_string(1900 + ltm->tm_year);
 }
 
 
@@ -26,23 +26,28 @@ std::vector<RegistroPuntaje> Puntajes::mejoresPuntajes(){
     std::string linea;
 
     if(archivo.is_open()){
-        while(std::getline(archivo, linea)){
+         while(std::getline(archivo, linea)){
             size_t pos1 = linea.find(',');
             size_t pos2 = linea.find(',', pos1 + 1);
 
             if(pos1 != std::string::npos && pos2 != std::string::npos){
-                RegistroPuntaje reg;
-                reg.alias = linea.substr(0, pos1);
-                reg.puntaje = std::stoi(linea.substr(pos1 + 1, pos2 - pos1 - 1));
-                reg.fecha = linea.substr(pos2 + 1);
-                lista.push_back(reg);
+                std::string alias = linea.substr(0, pos1);
+                int puntaje = std::stoi(linea.substr(pos1 + 1, pos2 - pos1 - 1));
+                std::string fecha = linea.substr(pos2 + 1);
+            if(acumulados.find(alias) != acumulados.end()){
+                    acumulados[alias].puntaje += puntaje;
+                    acumulados[alias].fecha = fecha; 
+                } else {
+                    acumulados[alias] = {alias, puntaje, fecha};
+                }
             }
         }
         archivo.close();
     }
-
-    //orden de mayor a menor
+    for (const auto& par : acumulados) {
+        lista.push_back(par.second);
+    }
     std::sort(lista.begin(), lista.end(), [](const RegistroPuntaje& a, const RegistroPuntaje& b){return a.puntaje > b.puntaje;});
-
+    
     return lista;
 }
