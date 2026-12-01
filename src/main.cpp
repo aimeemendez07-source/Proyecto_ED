@@ -3,13 +3,14 @@
 #include "Tablero.h"
 #include "ModoInteligente.h"
 #include "Puntajes.h"
+#include "Solucionador.h"
 
-void DibujarTablero(const Tablero& tablero, int offsetX, int offsetY) {
+// Se agregaron highlightFila y highlightCol para el resaltado
+void DibujarTablero(const Tablero& tablero, int offsetX, int offsetY, int highlightFila = -1, int highlightCol = -1) {
     int tamCelda = 100;
-    int margen = 2;  //espacio entre las celdas
+    int margen = 2;
     int margenExterior = 6;
     
-    //borde exterior
     Rectangle bordeRect = {(float)(offsetX - margenExterior), (float)(offsetY - margenExterior), (float)(tamCelda * 3 + margenExterior *2), (float)(tamCelda * 3 + margenExterior * 2)};
     DrawRectangleRounded(bordeRect, 0.1f, 10, DARKPURPLE);
 
@@ -24,6 +25,11 @@ void DibujarTablero(const Tablero& tablero, int offsetX, int offsetY) {
                 const char* texto = TextFormat("%d", num);
                 int anchoTexto = MeasureText(texto, 40);
                 DrawText(texto, rect.x + (rect.width - anchoTexto) / 2, rect.y + (rect.height - 40) / 2, 40, BLACK);
+            }
+            
+            // Si esta es la celda sugerida, le dibujamos un borde amarillo
+            if (i == highlightFila && j == highlightCol) {
+                DrawRectangleLinesEx(rect, 4, YELLOW);
             }
         }
     }
@@ -44,6 +50,11 @@ int main(){
     bool pidiendoAlias = false;
     std::string aliasJugador = "";
 
+    int sugerenciaFila = -1;
+    int sugerenciaCol = -1;
+    bool haySugerencia = false;
+    std::string mensajeSugerencia = "";
+
     while(!WindowShouldClose()){
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -58,6 +69,13 @@ int main(){
                 
                 if(estadoActual == 2){
                     tablero.inicializarAleatorio();
+                    juegoTerminado = false; 
+                    pidiendoAlias = false;
+                    aliasJugador = "";
+                    haySugerencia = false;
+                    sugerenciaFila = -1;
+                    sugerenciaCol = -1;
+                    mensajeSugerencia = "";
                 }
 
                 if(estadoActual == 3){
@@ -89,6 +107,35 @@ int main(){
                 if (mouse.x >= 290 && mouse.x <= 590 && mouse.y >= 500 && mouse.y <= 540) {
                     tablero.inicializarAleatorio();
                     juegoTerminado = false;
+                    haySugerencia = false;
+                    sugerenciaFila = -1;
+                    sugerenciaCol = -1;
+                    mensajeSugerencia = "";
+                }
+                else if (mouse.x >= 290 && mouse.x <= 590 && mouse.y >= 550 && mouse.y <= 590){ 
+                    
+                    if (!juegoTerminado) {
+                        Solucionador sol;
+                        std::vector<Tablero> camino = sol.resolver(tablero, Tablero());
+                        
+                        if (camino.size() >= 2) {
+                             int nuevaFilaVacia = camino[1].getFilaVacia();
+                            int nuevaColVacia = camino[1].getColVacia();
+                            
+                            sugerenciaFila = nuevaFilaVacia;
+                            sugerenciaCol = nuevaColVacia;
+                            haySugerencia = true;
+                            
+                            int ficha = tablero.getCelda(sugerenciaFila, sugerenciaCol);
+                            mensajeSugerencia = "Sugerencia: mueve la ficha " + std::to_string(ficha);
+                            } else if (camino.size() == 1) {
+                            mensajeSugerencia = "El tablero ya esta resuelto.";
+                            haySugerencia = false;
+                        } else {
+                            mensajeSugerencia = "No se encontro solucion.";
+                            haySugerencia = false;
+                        }
+                    }
                 }
                 else if (!juegoTerminado){ 
                     int offsetX = 290, offsetY = 150;
@@ -99,21 +146,31 @@ int main(){
                 
                     if (fila >= 0 && fila < 3 && col >= 0 && col < 3) {
                         if(tablero.mover(fila, col)){
+                             haySugerencia = false;
+                            sugerenciaFila = -1;
+                            sugerenciaCol = -1;
+                            mensajeSugerencia = "";
+
                             Tablero meta;
                             if(tablero.esMeta(meta)){
                                 juegoTerminado = true;
-                            }
+                                }
                         }
                     }
                 }
             }
-
+                    
+        
             if(IsKeyPressed(KEY_ESCAPE) || Menu::botonVolver()){
                 estadoActual = 0;
             }
 
             DrawText("Modo Manual - Mueve las fichas con el ratón", 200, 50, 20, DARKGRAY);
-            DibujarTablero(tablero, 290, 150);
+            DibujarTablero(tablero, 290, 150, sugerenciaFila, sugerenciaCol);
+
+            if (!mensajeSugerencia.empty()) {
+                DrawText(mensajeSugerencia.c_str(), 290, 465, 20, DARKGREEN);
+            }
 
             //mensaje de victoria
             if(juegoTerminado){
@@ -154,6 +211,8 @@ int main(){
             
             DrawRectangle(290, 500, 300, 40, LIGHTGRAY);
             DrawText("Generar Nuevo Juego", 340, 510, 20, BLACK);
+            DrawRectangle(290, 550, 300, 40, LIGHTGRAY);
+            DrawText("Sugerir Movimiento", 340, 560, 20, BLACK);
         }       
         //modo inteligente
         else if(estadoActual == 3){
