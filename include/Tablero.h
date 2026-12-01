@@ -29,13 +29,7 @@ public:
     bool tieneSolucion(const Tablero& meta) const;
     
     int calcularDistanciaManhattan(const Tablero& meta) const;
-    int calcularPiezasMalColocadas(const Tablero& meta) const;
-    
-
     std::vector<Tablero> generarSucesores() const;
-    
-    
-    std::string toString() const;
 };
 
 #endif
