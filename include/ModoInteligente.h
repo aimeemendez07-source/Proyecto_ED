@@ -16,10 +16,8 @@ private:
     Solucionador solucionador;      // Algoritmo A*
     int pasoActual;                 // Paso que se esta mostrando
     bool enSolucion;                // true: mostrando solucion, false: configurando
-    bool reproduccionAutomatica;    // true si avanza sola
-    float temporizador;             // Tiempo acumulado para la reproduccion automatica
     std::string mensaje;            // Mensaje informativo para el usuario
-    bool mensajeEsError;            // Define el color del mensaje
+    
 
     // Mezcla un tablero aplicando movimientos legales aleatorios (siempre resoluble)
     void mezclarTablero(Tablero& tablero, int movimientos);
