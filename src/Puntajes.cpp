@@ -4,12 +4,13 @@
 #include <algorithm>
 #include <ctime>
 
-//fecha actual
 std::string fechaActual(){
     time_t now = time(0);
     tm* ltm = localtime(&now);
-    return std::to_string(1 + ltm->tm_mday) + "/" + std::to_string(1 + ltm->tm_mon) + "/" + std::to_string(1900 + ltm->tm_year);
+    
+    return std::to_string(ltm->tm_mday) + "/" + std::to_string(1 + ltm->tm_mon) + "/" + std::to_string(1900 + ltm->tm_year);
 }
+
 
 void Puntajes::guardar(const std::string& alias, int puntaje){
     std::ofstream archivo("../Puntajes.txt", std::ios::app);
