@@ -177,8 +177,8 @@ int main(){
                 DrawRectangle(0, 0, 880, 600, Fade(BLACK, 0.6f));
 
                 if(!pidiendoAlias){
-                    DrawText("Felicidades Pequeño Estupido", 250, 300, 30, GOLD);
-                    DrawText("Presiona ENTER para guardar tu record", 230, 350, 20, WHITE);
+                    DrawText("Felicidades Pequeño Saltamontes", 100, 250, 40, GOLD);
+                    DrawText("Presiona ENTER para guardar tu record", 230, 300, 20, WHITE);
 
                     if(IsKeyPressed(KEY_ENTER)){
                         pidiendoAlias = true;
