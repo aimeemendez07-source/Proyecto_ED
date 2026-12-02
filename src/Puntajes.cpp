@@ -1,8 +1,9 @@
-#include ¨Puntajes.h¨
+#include "Puntajes.h"
 #include <fstream>
 #include <iostream>
 #include <algorithm>
 #include <ctime>
+#include <map>
 
 std::string fechaActual(){
     time_t now = time(0);
@@ -25,6 +26,8 @@ std::vector<RegistroPuntaje> Puntajes::mejoresPuntajes(){
     std::ifstream archivo("../Puntajes.txt");
     std::string linea;
 
+    std::map<std::string, RegistroPuntaje> acumulados;
+
     if(archivo.is_open()){
          while(std::getline(archivo, linea)){
             size_t pos1 = linea.find(',');
@@ -44,7 +47,7 @@ std::vector<RegistroPuntaje> Puntajes::mejoresPuntajes(){
         }
         archivo.close();
     }
-    for (const auto& par : acumulados) {
+    for(const auto& par : acumulados){
         lista.push_back(par.second);
     }
     std::sort(lista.begin(), lista.end(), [](const RegistroPuntaje& a, const RegistroPuntaje& b){return a.puntaje > b.puntaje;});
