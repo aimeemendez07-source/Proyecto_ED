@@ -4,6 +4,8 @@
 #include "ModoInteligente.h"
 #include "Puntajes.h"
 #include "Solucionador.h"
+#include "Nivel.h"
+#include <string>
 
 // Se agregaron highlightFila y highlightCol para el resaltado
 void DibujarTablero(const Tablero& tablero, int offsetX, int offsetY, int highlightFila = -1, int highlightCol = -1) {
@@ -42,10 +44,17 @@ int main(){
     Menu menu;
     Tablero tablero;
     ModoInteligente modoInteligente;
+    NivelFacil nivelFacil;
+    NivelDificil nivelDificil;
+    Nivel* nivelActual = &nivelFacil;
     tablero.inicializarAleatorio();
 
     int estadoActual = 0;  //variable para saber la pantalla
-    bool juegoTerminado = false; 
+    bool juegoTerminado = false;
+    bool perdioPorTiempo = false; 
+    bool relojActivo = false;
+    float tiempoInicio = 0.0f;
+    float tiempoLimite = 60.0f;
 
     bool pidiendoAlias = false;
     std::string aliasJugador = "";
@@ -67,15 +76,27 @@ int main(){
                 estadoActual = opcionElegida; 
                 menu.reiniciar(); 
                 
-                if(estadoActual == 2){
-                    tablero.inicializarAleatorio();
+                if(estadoActual == 2 || estadoActual == 4){
+                    if (estadoActual == 4) { 
+                        nivelActual = &nivelDificil;
+                        relojActivo = true;
+                        tiempoInicio = GetTime(); 
+                    } else { 
+                        nivelActual = &nivelFacil;
+                        relojActivo = false;
+                    }
+                    
+                    tablero.inicializarAleatorio(nivelActual->getMezclas());
                     juegoTerminado = false; 
+                    perdioPorTiempo = false;
                     pidiendoAlias = false;
                     aliasJugador = "";
                     haySugerencia = false;
                     sugerenciaFila = -1;
                     sugerenciaCol = -1;
                     mensajeSugerencia = "";
+
+                    estadoActual == 2;
                 }
 
                 if(estadoActual == 3){
@@ -101,12 +122,36 @@ int main(){
         }
         //modo manual
         else if(estadoActual == 2){
+            if (relojActivo && !juegoTerminado) {
+                float tiempoRestante = tiempoLimite - (GetTime() - tiempoInicio);
+                if (tiempoRestante <= 0) {
+                    juegoTerminado = true;
+                    perdioPorTiempo = true;
+                }
+            }
+
+            //texto superior
+            const char* textoManual = "Modo Manual - Mueve las fichas con el ratón";
+            int anchoManual = MeasureText(textoManual, 20);
+            DrawText(textoManual, (880 - anchoManual) / 2, 35, 20, DARKGRAY);
+            std::string textoNivel = "Nivel: " + nivelActual->getNombre();
+            DrawText(textoNivel.c_str(), 730, 35, 20, DARKGRAY);
+
+            //Reloj
+            if (relojActivo && !juegoTerminado) {
+                float tiempoRestante = tiempoLimite - (GetTime() - tiempoInicio);
+                Color colorTiempo = (tiempoRestante < 10) ? RED : BLACK;
+                DrawText(TextFormat("Tiempo: %.1f", tiempoRestante), 30, 300, 30, colorTiempo);
+            }
+            
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
                 Vector2 mouse = GetMousePosition();
                 
                 if (mouse.x >= 290 && mouse.x <= 590 && mouse.y >= 500 && mouse.y <= 540) {
                     tablero.inicializarAleatorio();
                     juegoTerminado = false;
+                    perdioPorTiempo = false;
+                    if (relojActivo) tiempoInicio = GetTime(); 
                     haySugerencia = false;
                     sugerenciaFila = -1;
                     sugerenciaCol = -1;
@@ -119,7 +164,7 @@ int main(){
                         std::vector<Tablero> camino = sol.resolver(tablero, Tablero());
                         
                         if (camino.size() >= 2) {
-                             int nuevaFilaVacia = camino[1].getFilaVacia();
+                            int nuevaFilaVacia = camino[1].getFilaVacia();
                             int nuevaColVacia = camino[1].getColVacia();
                             
                             sugerenciaFila = nuevaFilaVacia;
@@ -146,7 +191,7 @@ int main(){
                 
                     if (fila >= 0 && fila < 3 && col >= 0 && col < 3) {
                         if(tablero.mover(fila, col)){
-                             haySugerencia = false;
+                            haySugerencia = false;
                             sugerenciaFila = -1;
                             sugerenciaCol = -1;
                             mensajeSugerencia = "";
@@ -154,7 +199,7 @@ int main(){
                             Tablero meta;
                             if(tablero.esMeta(meta)){
                                 juegoTerminado = true;
-                                }
+                            }
                         }
                     }
                 }
@@ -165,54 +210,70 @@ int main(){
                 estadoActual = 0;
             }
 
-            DrawText("Modo Manual - Mueve las fichas con el ratón", 200, 50, 20, DARKGRAY);
             DibujarTablero(tablero, 290, 150, sugerenciaFila, sugerenciaCol);
 
             if (!mensajeSugerencia.empty()) {
                 DrawText(mensajeSugerencia.c_str(), 290, 465, 20, DARKGREEN);
             }
 
-            //mensaje de victoria
+            //mensaje de victoria o derrota depende el caso
             if(juegoTerminado){
                 DrawRectangle(0, 0, 880, 600, Fade(BLACK, 0.6f));
-
-                if(!pidiendoAlias){
-                    DrawText("Felicidades Pequeño Saltamontes", 100, 250, 40, GOLD);
-                    DrawText("Presiona ENTER para guardar tu record", 230, 300, 20, WHITE);
-
+                if (perdioPorTiempo) {
+                    //perdio por tiempo -Modo dificil-
+                    const char* textoAgotado = "¡TIEMPO AGOTADO!";
+                    int anchoAgotado = MeasureText(textoAgotado, 40);
+                    DrawText(textoAgotado, (880 - anchoAgotado) / 2, 260, 40, RED);
+                    
+                    const char* textoEnter = "Presiona ENTER para volver al menú";
+                    int anchoEnter = MeasureText(textoEnter, 20);
+                    DrawText(textoEnter, (880 - anchoEnter) / 2, 320, 20, WHITE);
+                    
                     if(IsKeyPressed(KEY_ENTER)){
-                        pidiendoAlias = true;
+                        juegoTerminado = false;
+                        estadoActual = 0;
                     }
                 }else{
-                    DrawText("Ingresa tu alias y presiona ENTER", 200, 200, 25, WHITE);
-                    DrawText(aliasJugador.c_str(), 300, 260, 40, GOLD);
-
-                    //captura del alias
-                    int key = GetCharPressed();
-                    while(key > 0){
-                        if((key >=32) && (key <=125) && (aliasJugador.length() < 15)){
-                            aliasJugador += (char)key;
+                    if(!pidiendoAlias){
+                        DrawText("Felicidades Pequeño Saltamontes", 100, 250, 40, GOLD);
+                        DrawText("Presiona ENTER para guardar tu record", 230, 300, 20, WHITE);
+    
+                        if(IsKeyPressed(KEY_ENTER)){
+                            pidiendoAlias = true;
                         }
-                        key = GetCharPressed();
-                    }
-                    if(IsKeyPressed(KEY_BACKSPACE) && !aliasJugador.empty()){
-                        aliasJugador.pop_back();
-                    }
-                    if(IsKeyPressed(KEY_ENTER) && !aliasJugador.empty()){
-                        Puntajes::guardar(aliasJugador, 100); //100 pts por ganar
-                        pidiendoAlias = false;
-                        juegoTerminado = false; //quitar el mensaje
-                        aliasJugador = "";
-                        estadoActual = 1; //mandar a la pantalla de puntuaciones
+                    }else{
+                        DrawText("Ingresa tu alias y presiona ENTER", 200, 200, 25, WHITE);
+                        DrawText(aliasJugador.c_str(), 300, 260, 40, GOLD);
+
+                        //captura del alias
+                        int key = GetCharPressed();
+                        while(key > 0){
+                            if((key >=32) && (key <=125) && (aliasJugador.length() < 15)){
+                                aliasJugador += (char)key;
+                            }
+                            key = GetCharPressed();
+                        }
+                        if(IsKeyPressed(KEY_BACKSPACE) && !aliasJugador.empty()){
+                            aliasJugador.pop_back();
+                        }
+                        if(IsKeyPressed(KEY_ENTER) && !aliasJugador.empty()){
+                            Puntajes::guardar(aliasJugador, 100); //100 pts por ganar
+                            pidiendoAlias = false;
+                            juegoTerminado = false; //quitar el mensaje
+                            aliasJugador = "";
+                            estadoActual = 1; //mandar a la pantalla de puntuaciones
+                        }
                     }
                 }
-                
             }
             
-            DrawRectangle(290, 500, 300, 40, LIGHTGRAY);
-            DrawText("Generar Nuevo Juego", 340, 510, 20, BLACK);
-            DrawRectangle(290, 550, 300, 40, LIGHTGRAY);
-            DrawText("Sugerir Movimiento", 340, 560, 20, BLACK);
+            if (!juegoTerminado) {
+                DrawRectangle(290, 500, 300, 40, LIGHTGRAY);
+                DrawText("Generar Nuevo Juego", 340, 510, 20, BLACK);
+                
+                DrawRectangle(290, 550, 300, 40, LIGHTGRAY);
+                DrawText("Sugerir Movimiento", 340, 560, 20, BLACK);
+            }
         }       
         //modo inteligente
         else if(estadoActual == 3){
