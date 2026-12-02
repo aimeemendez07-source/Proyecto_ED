@@ -17,6 +17,7 @@ private:
     int pasoActual;                 // Paso que se esta mostrando
     bool enSolucion;                // true: mostrando solucion, false: configurando
     std::string mensaje;            // Mensaje informativo para el usuario
+    bool resuelto;                  //saber si se igualo la meta
     
 
     // Mezcla un tablero aplicando movimientos legales aleatorios (siempre resoluble)

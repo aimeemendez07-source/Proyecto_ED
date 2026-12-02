@@ -58,6 +58,7 @@ void ModoInteligente::reiniciar() {
     pasoActual = 0;
     enSolucion = false;
     mensaje = "Haz clic en las fichas para editar el inicio y la meta";
+    resuelto = false;
 }
 
 //  el resultado siempre es resoluble
@@ -104,18 +105,27 @@ void ModoInteligente::actualizarConfiguracion() {
     procesarClicTablero(inicio, INICIO_X, TABLERO_Y, CELDA_CONFIG);
     procesarClicTablero(meta, META_X, TABLERO_Y, CELDA_CONFIG);
 
-    if (clicEn(BTN_INICIO_ALEATORIO)) {
-        inicio = meta;
-        mezclarTablero(inicio, 80);
-        mensaje = "Nuevo inicio aleatorio generado";
+    //revisar si se igualo la meta
+    if(!resuelto && inicio.esIgual(meta)){
+        resuelto =  true;
+        mensaje = "¡Felicidades!";
     }
-    if (clicEn(BTN_RESTABLECER_META)) {
-        meta = Tablero();
-        mensaje = "Meta restablecida al orden 1-8";
-    }
-    if (clicEn(BTN_RESOLVER)) {
-        resolver();
-    }
+
+    //logica de los botones, solo si no ha ganado
+    if(!resuelto){
+        if (clicEn(BTN_INICIO_ALEATORIO)) {
+            inicio = meta;
+            mezclarTablero(inicio, 80);
+            mensaje = "Nuevo inicio aleatorio generado";
+        }
+        if (clicEn(BTN_RESTABLECER_META)) {
+            meta = Tablero();
+            mensaje = "Meta restablecida al orden 1-8";
+        }
+        if (clicEn(BTN_RESOLVER)) {
+            resolver();
+        }
+    }  
 }
 
 // Entrada de la fase de solucion
@@ -174,6 +184,19 @@ void ModoInteligente::dibujarConfiguracion() const {
     dibujarBoton(BTN_RESOLVER, "Resolver con A*");
 
     dibujarTextoCentrado(mensaje.c_str(), 430, 20, RED);
+
+    //mensaje de fecilitacion
+    if(resuelto){
+        DrawRectangle(0, 0, 880, 600, Fade(BLACK, 0.7f)); //fondo semitransparente
+        // Texto centrado
+        const char* textoGanaste = "¡Felicidades, has resuelto el puzzle!";
+        int anchoGanaste = MeasureText(textoGanaste, 30);
+        DrawText(textoGanaste, (880 - anchoGanaste) / 2, 250, 30, GOLD);
+        
+        const char* textoInstruccion = "Presiona <- para volver al menu";
+        int anchoInstruccion = MeasureText(textoInstruccion, 20);
+        DrawText(textoInstruccion, (880 - anchoInstruccion) / 2, 320, 20, WHITE);
+    }
 }
 
 void ModoInteligente::dibujarSolucion() const {
