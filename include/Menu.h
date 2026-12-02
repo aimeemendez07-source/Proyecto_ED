@@ -6,7 +6,7 @@
 class Menu{
     private:
         int opc;
-        const Color colorfondo=RAYWHITE;
+        int estadoMenu; //0=menu principal, 1= submenu modo manual
 
     public:
         Menu();
