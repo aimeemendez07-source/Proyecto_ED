@@ -40,7 +40,7 @@ int Menu::seleccion(){
             if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 200 && mouse.y <= 230){
                 opc = 1;//puntajes
             }else if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 250 && mouse.y <= 280){
-                opc = 2;//entrar al submenú
+                estadoMenu = 1;//entrar al submenú
             }else if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 300 && mouse.y <= 330){
                 opc = 3; //modo inteligente
             }
