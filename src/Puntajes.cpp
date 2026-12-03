@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <ctime>
 #include <map>
+#include <stdexcept>
 
 std::string fechaActual(){
     time_t now = time(0);
@@ -35,9 +36,16 @@ std::vector<RegistroPuntaje> Puntajes::mejoresPuntajes(){
 
             if(pos1 != std::string::npos && pos2 != std::string::npos){
                 std::string alias = linea.substr(0, pos1);
-                int puntaje = std::stoi(linea.substr(pos1 + 1, pos2 - pos1 - 1));
                 std::string fecha = linea.substr(pos2 + 1);
-            if(acumulados.find(alias) != acumulados.end()){
+                int puntaje = 0;
+                try {
+                    puntaje = std::stoi(linea.substr(pos1 + 1, pos2 - pos1 - 1));
+                } catch (const std::invalid_argument&) {
+                    continue;  // no es un numero -> se descarta la linea
+                } catch (const std::out_of_range&) {
+                    continue;  // numero fuera de rango -> se descarta la linea
+                }
+                if(acumulados.find(alias) != acumulados.end()){
                     acumulados[alias].puntaje += puntaje;
                     acumulados[alias].fecha = fecha; 
                 } else {
