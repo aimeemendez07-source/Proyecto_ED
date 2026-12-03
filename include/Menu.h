@@ -13,7 +13,8 @@ class Menu{
         void dibujar();
         int seleccion();
         void reiniciar();
-        static bool botonVolver(); 
+        static bool botonVolver();
+        bool clicBoton=false;
 };
 
 #endif
