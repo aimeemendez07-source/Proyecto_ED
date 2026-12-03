@@ -132,7 +132,8 @@ int main(){
             }
 
             if(Menu::botonVolver()){
-                estadoActual = 0; 
+                estadoActual = 0;
+                PlaySound(sonidoClick);
             }
         }
         //modo manual
