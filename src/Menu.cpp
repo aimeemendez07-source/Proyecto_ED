@@ -53,9 +53,10 @@ int Menu::seleccion(){
                 opc = 4; // Opción Difícil (usamos el 4 para diferenciarlo del inteligente)
                 estadoMenu = 0;
             }
-          // Si el usuario hace clic en el botón de volver, regresamos al menú principal
-            if (botonVolver()) { 
-                estadoMenu = 0;
+              // Si el usuario hace clic en el botón de volver, regresamos al menú principal
+                if (botonVolver()) { 
+                    estadoMenu = 0;
+                }
             }
         }
     }
