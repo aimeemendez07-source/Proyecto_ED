@@ -75,9 +75,9 @@ std::vector<Tablero> Solucionador::resolver(const Tablero& inicio, const Tablero
         ElementoCola actual = abiertos.top();
         abiertos.pop();
         NodoBusqueda nodoActual = nodos[actual.indice];
-
-        // Descartar entradas obsoletas (se encontro un camino mejor despues)
-        if (nodoActual.g > mejorG[codificarEstado(nodoActual.estado)]) continue;
+        int codActual = codificarEstado(nodoActual.estado);
+        auto itActual = mejorG.find(codActual);
+        if (itActual != mejorG.end() && nodoActual.g > itActual->second) continue;
 
         // Si llegamos a la meta, reconstruimos la traza
         if (nodoActual.estado.esMeta(meta)) {
