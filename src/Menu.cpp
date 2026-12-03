@@ -35,7 +35,7 @@ void Menu::dibujar(){
 int Menu::seleccion(){
     Vector2 mouse = GetMousePosition();
     int opcionDevuelta = 0;
-    clicBoton=false // Reiniciamos el estado del clic del botón
+    clicBoton=false;  // Reiniciamos el estado del clic del botón
 
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         if(estadoMenu == 0){ // clics en el menu principal
