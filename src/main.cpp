@@ -39,7 +39,15 @@ void DibujarTablero(const Tablero& tablero, int offsetX, int offsetY, int highli
 
 int main(){
     InitWindow(880, 600, "8-Puzzle");
+    InitAudioDevice();
     SetTargetFPS(60);
+
+    Sound sonidoClick = LoadSound("sound/click.wav");
+    Sound sonidoDeslizar = LoadSound("sound/deslizar.wav");
+    Sound sonidoVictoria = LoadSound("sound/victoria.wav");
+    Sound sonidoDerrota = LoadSound("sound/derrota.wav");
+    Music musicaReloj = LoadMusicStream("sound/cronometro.wav");
+    musicaReloj.looping  = false;
     
     Menu menu;
     Tablero tablero;
@@ -65,6 +73,7 @@ int main(){
     std::string mensajeSugerencia = "";
 
     while(!WindowShouldClose()){
+        UpdateMusicStream(musicaReloj); //necesario para que la musica suene
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
@@ -73,14 +82,17 @@ int main(){
             menu.dibujar();
             int opcionElegida = menu.seleccion();
             if (opcionElegida != 0){
+                PlaySound(sonidoClick);
                 estadoActual = opcionElegida; 
                 menu.reiniciar(); 
                 
                 if(estadoActual == 2 || estadoActual == 4){
+                    StopMusicStream(musicaReloj);
                     if (estadoActual == 4) { 
                         nivelActual = &nivelDificil;
                         relojActivo = true;
-                        tiempoInicio = GetTime(); 
+                        tiempoInicio = GetTime();
+                        PlayMusicStream(musicaReloj);
                     } else { 
                         nivelActual = &nivelFacil;
                         relojActivo = false;
@@ -96,7 +108,7 @@ int main(){
                     sugerenciaCol = -1;
                     mensajeSugerencia = "";
 
-                    estadoActual == 2;
+                    estadoActual = 2;
                 }
 
                 if(estadoActual == 3){
@@ -127,6 +139,8 @@ int main(){
                 if (tiempoRestante <= 0) {
                     juegoTerminado = true;
                     perdioPorTiempo = true;
+                    StopMusicStream(musicaReloj);
+                    PlaySound(sonidoDerrota);
                 }
             }
 
@@ -148,17 +162,22 @@ int main(){
                 Vector2 mouse = GetMousePosition();
                 
                 if (mouse.x >= 290 && mouse.x <= 590 && mouse.y >= 500 && mouse.y <= 540) {
+                    PlaySound(sonidoClick);
                     tablero.inicializarAleatorio();
                     juegoTerminado = false;
                     perdioPorTiempo = false;
-                    if (relojActivo) tiempoInicio = GetTime(); 
+                    if (relojActivo){
+                        tiempoInicio = GetTime();
+                        StopMusicStream(musicaReloj);   // reinicia desde cero
+                        PlayMusicStream(musicaReloj);
+                    }
                     haySugerencia = false;
                     sugerenciaFila = -1;
                     sugerenciaCol = -1;
                     mensajeSugerencia = "";
                 }
                 else if (mouse.x >= 290 && mouse.x <= 590 && mouse.y >= 550 && mouse.y <= 590){ 
-                    
+                    PlaySound(sonidoClick);
                     if (!juegoTerminado) {
                         Solucionador sol;
                         std::vector<Tablero> camino = sol.resolver(tablero, Tablero());
@@ -191,6 +210,7 @@ int main(){
                 
                     if (fila >= 0 && fila < 3 && col >= 0 && col < 3) {
                         if(tablero.mover(fila, col)){
+                            PlaySound(sonidoDeslizar);
                             haySugerencia = false;
                             sugerenciaFila = -1;
                             sugerenciaCol = -1;
@@ -198,6 +218,7 @@ int main(){
 
                             Tablero meta;
                             if(tablero.esMeta(meta)){
+                                PlaySound(sonidoVictoria);
                                 juegoTerminado = true;
                             }
                         }
@@ -280,12 +301,20 @@ int main(){
             modoInteligente.actualizar();   // procesa clics (tableros y botones)
             modoInteligente.dibujar();      // dibuja la pantalla actual
             if(Menu::botonVolver()){
+                PlaySound(sonidoClick);
                 estadoActual = 0; 
             }
         }
 
         EndDrawing();
     }
+    //liberar audio
+    UnloadSound(sonidoClick);
+    UnloadSound(sonidoDeslizar);
+    UnloadSound(sonidoVictoria);
+    UnloadSound(sonidoDerrota);
+    UnloadMusicStream(musicaReloj);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
