@@ -65,6 +65,7 @@ void ModoInteligente::reiniciar() {
 void ModoInteligente::mezclarTablero(Tablero& tablero, int movimientos) {
     for (int i = 0; i < movimientos; i++) {
         std::vector<Tablero> sucesores = tablero.generarSucesores();
+        if (sucesores.empty()) break;
         tablero = sucesores[rand() % sucesores.size()];
     }
 }
@@ -74,11 +75,11 @@ void ModoInteligente::procesarClicTablero(Tablero& tablero, int x, int y, int ta
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
     Vector2 mouse = GetMousePosition();
     if (mouse.x < x || mouse.y < y) return;
+    if (mouse.x >= x + 3 * tamCelda || mouse.y >= y + 3 * tamCelda) return;
+
     int col = (int)(mouse.x - x) / tamCelda;
     int fila = (int)(mouse.y - y) / tamCelda;
-    if (fila >= 0 && fila < 3 && col >= 0 && col < 3) {
-        tablero.mover(fila, col);
-    }
+    tablero.mover(fila, col);
 }
 
 // Ejecuta A* y cambia a la fase de solucion si existe una traza
