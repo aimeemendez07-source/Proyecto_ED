@@ -36,3 +36,9 @@ add_executable(puzzle8
 
 target_include_directories(puzzle8 PRIVATE include)
 target_link_libraries(puzzle8 PRIVATE raylib)
+
+add_custom_command(TARGET puzzle8 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/sound
+        $<TARGET_FILE_DIR:puzzle8>/sound
+)
