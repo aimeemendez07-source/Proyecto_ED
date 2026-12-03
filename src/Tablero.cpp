@@ -48,8 +48,36 @@ bool Tablero::mover(int fila, int col) {
     return true;
 }
 
-void Tablero::inicializarAleatorio() {
+void Tablero::inicializarAleatorio(int mezclas) {
     srand(time(0));
+
+    // Modo por niveles
+    if (mezclas > 0) {
+        int meta[3][3] = {{1,2,3},{4,5,6},{7,8,0}};
+        setEstado(meta);
+
+        int df[] = {-1, 1, 0, 0};
+        int dc[] = {0, 0, -1, 1};
+        int prevF = -1, prevC = -1;
+        int hechos = 0;
+
+        while (hechos < mezclas) {
+            int k = rand() % 4;
+            int nf = filaVacia + df[k];
+            int nc = colVacia + dc[k];
+
+            if (nf < 0 || nf > 2 || nc < 0 || nc > 2) continue;   // fuera del tablero
+            if (nf == prevF && nc == prevC) continue;             // no deshacer el movimiento anterior
+
+            prevF = filaVacia;
+            prevC = colVacia;
+            mover(nf, nc);
+            hechos++;
+        }
+        return;
+    }
+
+    //Modo original (aleatorio)
     int nuevoEstado[3][3];
     int meta[3][3] = {{1,2,3},{4,5,6},{7,8,0}};
     Tablero metaTablero;

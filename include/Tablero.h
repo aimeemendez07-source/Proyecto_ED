@@ -12,7 +12,7 @@ private:
 public:
     
     Tablero();
-    void inicializarAleatorio();
+    void inicializarAleatorio(int mezclas = 0);
     void setEstado(const int nuevoEstado[3][3]);
     void getEstado(int estado[3][3]) const;
     
