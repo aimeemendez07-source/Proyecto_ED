@@ -76,13 +76,16 @@ int main(){
         UpdateMusicStream(musicaReloj); //necesario para que la musica suene
         BeginDrawing();
         ClearBackground(RAYWHITE);
-
+        //detiene el cronometro
+        if ((juegoTerminado || estadoActual != 2) && IsMusicStreamPlaying(musicaReloj)) {
+            StopMusicStream(musicaReloj);
+        }
         //menu
         if(estadoActual == 0){
             menu.dibujar();
             int opcionElegida = menu.seleccion();
+            if(menu.clicBoton) PlaySound(sonidoClick); //reproduce el sonido del click del mouse
             if (opcionElegida != 0){
-                PlaySound(sonidoClick);
                 estadoActual = opcionElegida; 
                 menu.reiniciar(); 
                 
