@@ -6,7 +6,7 @@ Menu::Menu(){
 }
 
 void Menu::dibujar(){
-    if(estadoMenu=0){
+    if(estadoMenu==0){
         DrawText("8-PUZZLE", 300, 100, 40, BLACK);
     
         DrawRectangleRounded(Rectangle{ 230, 190, 340, 40 }, 0.4f, 10, PURPLE);
@@ -17,7 +17,7 @@ void Menu::dibujar(){
     
         DrawRectangleRounded(Rectangle{ 230, 290, 340, 40 }, 0.4f, 10, PURPLE);
         DrawText("3. Modo Inteligente", 250, 300, 25, BLACK);
-    }else if(estadoMenu=1){
+    }else if(estadoMenu==1){
          // SUBMENÚ MANUAL
         DrawText("MODO MANUAL", 300, 100, 40, BLACK);
 
@@ -36,7 +36,7 @@ int Menu::seleccion(){
     Vector2 mouse = GetMousePosition();
     int opcionDevuelta=0;
     if( IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-        if(estadoMenu=0){ //clics en el menu principal
+        if(estadoMenu==0){ //clics en el menu principal
             if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 200 && mouse.y <= 230){
                 opc = 1;//puntajes
             }else if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 250 && mouse.y <= 280){
@@ -44,7 +44,7 @@ int Menu::seleccion(){
             }else if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 300 && mouse.y <= 330){
                 opc = 3; //modo inteligente
             }
-        else if(estadoMenu=1){
+        else if(estadoMenu==1){
             // Clics en el Submenú Manual
             if(mouse.x >= 250 && mouse.x <= 550 && mouse.y >= 200 && mouse.y <= 230){
                 opc = 2; // Opción Fácil
