@@ -40,7 +40,7 @@ private:
 
 public:
     ModoInteligente();
-    void reiniciar();   // Prepara una nueva sesion (meta estandar, inicio aleatorio)
+    void reiniciar(int mezclas = 80);   // Prepara una nueva sesion (meta estandar, inicio aleatorio)
     void actualizar();  // Procesa la entrada del usuario
     void dibujar() const; // Dibuja la pantalla actual
 };

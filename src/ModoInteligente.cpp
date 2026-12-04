@@ -50,10 +50,10 @@ ModoInteligente::ModoInteligente() {
 }
 
 // Meta estandar, inicio aleatorio y fase de configuracion
-void ModoInteligente::reiniciar() {
+void ModoInteligente::reiniciar(int mezclas) {
     meta = Tablero();
     inicio = meta;
-    mezclarTablero(inicio, 80);
+    mezclarTablero(inicio, mezclas);
     camino.clear();
     pasoActual = 0;
     enSolucion = false;
